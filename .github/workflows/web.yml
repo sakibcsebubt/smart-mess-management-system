@@ -1,0 +1,67 @@
+name: Web
+
+on:
+  push:
+    paths: ["web/**", "backend/**", "scripts/**", ".github/workflows/web.yml"]
+  pull_request:
+    paths: ["web/**", "backend/**", "scripts/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  end-to-end:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      # Throwaway values that only exist for this job.
+      OWNER_PASSWORD: ci-owner-${{ github.run_id }}
+      DEMO_PASSWORD: ci-member-${{ github.run_id }}
+      SHOTS: ${{ github.workspace }}/shots
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: Ci-only-${{ github.run_id }}
+        ports: ["1433:1433"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci && npm run lint && npm run build
+        working-directory: web
+      - run: cp -r .next/static .next/standalone/.next/static && cp -r public .next/standalone/public
+        working-directory: web
+      - run: dotnet publish src/SmartMess.Api -c Release -o ${{ runner.temp }}/api
+        working-directory: backend
+      - name: Start API and web
+        env:
+          ConnectionStrings__Default: Server=localhost,1433;Database=smart_mess;User Id=sa;Password=Ci-only-${{ github.run_id }};TrustServerCertificate=True
+          Jwt__Secret: ci-only-${{ github.run_id }}-ci-only-${{ github.run_id }}-ci-only
+          Owner__Password: ${{ env.OWNER_PASSWORD }}
+          API_URL: http://localhost:5260
+        run: |
+          (cd "$RUNNER_TEMP/api" && ASPNETCORE_URLS=http://localhost:5260 nohup dotnet SmartMess.Api.dll > "$RUNNER_TEMP/api.log" 2>&1 &)
+          (cd web/.next/standalone && PORT=3000 nohup node server.js > "$RUNNER_TEMP/web.log" 2>&1 &)
+          for url in http://localhost:5260/health http://localhost:3000/login; do
+            timeout 90 sh -c "until curl -sf -o /dev/null $url; do sleep 2; done" || { cat "$RUNNER_TEMP"/*.log; exit 1; }
+          done
+      - run: node scripts/seed-demo.mjs
+      - run: npx playwright install --with-deps chromium && npx playwright test
+        working-directory: web
+      - if: always()
+        run: tail -n 60 "$RUNNER_TEMP"/*.log
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: |
+            shots
+            web/test-results
