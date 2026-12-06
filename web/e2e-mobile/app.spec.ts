@@ -52,7 +52,7 @@ test("owner runs the mess from the phone", async ({ page }) => {
   await tap(page, "Karim Ahmed");
   await fill(page, "Amount", "450");
   await tap(page, "Save");
-  await expect(page.getByText("Recorded")).toBeVisible();
+  await expect(page.getByText("Recorded", { exact: true })).toBeVisible();
   await shot(page, "owner-deposits");
   await page.goBack();
 
