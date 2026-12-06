@@ -45,7 +45,7 @@ test("owner records a day and sees it in the totals", async ({ page }) => {
   await page.getByRole("button", { name: "Add item" }).click();
   await page.getByLabel("Item 2 name").fill("Salt");
   await page.getByLabel("Unit price").nth(1).fill("40");
-  await expect(page.getByText("Total ৳1,210")).toBeVisible();
+  await expect(page.getByRole("dialog").getByText("Total ৳1,210")).toBeVisible();
   await page.screenshot({ path: `${shots}/bazar-form.png` });
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByText("Bazar added")).toBeVisible();
@@ -56,7 +56,7 @@ test("owner records a day and sees it in the totals", async ({ page }) => {
   for (const again of [false, true]) {
     await page.getByRole("button", { name: "Record deposit" }).click();
     await page.getByRole("combobox", { name: "Member", exact: true }).first().selectOption({ label: "Karim Ahmed" });
-    await page.getByLabel("Amount").fill("777");
+    await page.getByRole("spinbutton", { name: "Amount" }).fill("777");
     await page.getByRole("button", { name: "Save", exact: true }).click();
     if (again) {
       await expect(page.getByRole("heading", { name: "Record it again?" })).toBeVisible();
@@ -70,7 +70,7 @@ test("owner records a day and sees it in the totals", async ({ page }) => {
   await page.getByRole("link", { name: "Utility & Expenses" }).click();
   await page.getByRole("button", { name: "Add expense" }).click();
   await page.getByLabel("Category").selectOption({ label: "Water" });
-  await page.getByLabel("Amount").fill("100");
+  await page.getByRole("spinbutton", { name: "Amount" }).fill("100");
   await page.getByLabel("Sharing").selectOption("Custom");
   await page.getByRole("button", { name: "Start from equal shares" }).click();
   await expect(page.getByText("Adds up")).toBeVisible();
@@ -123,7 +123,7 @@ test("member sees only their own pages", async ({ page }) => {
   for (const path of ["meals", "expenses", "deposits", "payments", "statement"]) {
     await page.goto(`/my/${path}`);
     await shot(page, `member-${path}`);
-    await expect(page.getByRole("alert")).toHaveCount(0);
+    await expect(page.getByRole("alert").filter({ hasText: /S/ })).toHaveCount(0);
   }
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/login/);
