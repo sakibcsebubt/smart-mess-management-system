@@ -1,0 +1,35 @@
+# The whole system on one server. Copy .env.example to .env first.
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Express
+      MSSQL_SA_PASSWORD: ${DB_PASSWORD:?}
+    volumes: ["db:/var/opt/mssql"]
+
+  api:
+    build: backend
+    restart: unless-stopped # Also retries while the database is starting.
+    depends_on: [db]
+    environment:
+      ConnectionStrings__Default: Server=db;Database=smart_mess;User Id=sa;Password=${DB_PASSWORD:?};TrustServerCertificate=True
+      Jwt__Secret: ${JWT_SECRET:?}
+      Owner__Username: ${OWNER_USERNAME:-owner}
+      Owner__Name: ${OWNER_NAME:-Mess Owner}
+      Owner__Password: ${OWNER_PASSWORD:?}
+    volumes: ["files:/data/files"]
+    ports: ["5260:5260"] # Used by the mobile app.
+
+  web:
+    build: web
+    restart: unless-stopped
+    depends_on: [api]
+    environment:
+      API_URL: http://api:5260
+    ports: ["3000:3000"]
+
+volumes:
+  db:
+  files:

@@ -1,0 +1,27 @@
+name: Docker
+
+on:
+  push:
+    paths: ["docker-compose.yml", "**/Dockerfile", ".github/workflows/docker.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start everything and sign in through the web app
+        env:
+          DB_PASSWORD: Ci-only-${{ github.run_id }}
+          JWT_SECRET: ci-only-${{ github.run_id }}-ci-only-${{ github.run_id }}
+          OWNER_PASSWORD: ci-owner-${{ github.run_id }}
+        run: |
+          docker compose up -d --build
+          for _ in $(seq 40); do
+            if curl -sf -H 'Content-Type: application/json' -d "{\"username\":\"owner\",\"password\":\"$OWNER_PASSWORD\"}" http://localhost:3000/api/auth/login; then exit 0; fi
+            sleep 3
+          done
+          docker compose logs api web | tail -n 80
+          exit 1
