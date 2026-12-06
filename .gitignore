@@ -1,0 +1,42 @@
+# Secrets
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+*.pfx
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+
+# .NET
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+logs/
+**/App_Data/
+
+# Node
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Expo
+.expo/
+mobile/android/
+mobile/ios/
+*.apk
+*.aab
+*.ipa
+
+# Misc
+.DS_Store
+Thumbs.db
+*.log
