@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SmartMess.Api/SmartMess.Api.csproj" />
+    <Project Path="src/SmartMess.Business/SmartMess.Business.csproj" />
+    <Project Path="src/SmartMess.Data/SmartMess.Data.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SmartMess.Tests/SmartMess.Tests.csproj" />
+  </Folder>
+</Solution>
