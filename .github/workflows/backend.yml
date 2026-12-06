@@ -34,4 +34,9 @@ jobs:
       - name: Test
         env:
           TEST_SQL: Server=localhost,1433;User Id=sa;Password=${{ env.SA_PASSWORD }};TrustServerCertificate=True
+          SAMPLES: ${{ runner.temp }}/samples
         run: dotnet test -c Release --no-build --logger "console;verbosity=normal"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sample-reports
+          path: ${{ runner.temp }}/samples
