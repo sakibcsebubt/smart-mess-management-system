@@ -1,26 +1,96 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --canvas: #f1f5f3;
+  --panel: #ffffff;
+  --sunken: #f7faf8;
+  --line: #dbe4df;
+  --ink: #14231d;
+  --soft: #51655b;
+  --brand: #0f6b4c;
+  --brand-strong: #0b523a;
+  --brand-tint: #ddeee6;
+  --on-brand: #ffffff;
+  --good: #0f6b4c;
+  --bad: #b3361f;
+  --bad-tint: #fbe7e2;
+  --warn: #8a5300;
+  --warn-tint: #fdf0d8;
+  --series-1: #12805c;
+  --series-2: #cc7722;
+  color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --canvas: #0f1714;
+    --panel: #17211d;
+    --sunken: #1c2823;
+    --line: #2c3b34;
+    --ink: #e8f0ec;
+    --soft: #9fb3a9;
+    --brand: #4fbf95;
+    --brand-strong: #74d3af;
+    --brand-tint: #1d3a2f;
+    --on-brand: #08251a;
+    --good: #5cc79e;
+    --bad: #f0866f;
+    --bad-tint: #43211a;
+    --warn: #e9b35a;
+    --warn-tint: #3b2c12;
+    --series-1: #2f9e77;
+    --series-2: #d07a24;
+    color-scheme: dark;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-panel: var(--panel);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-tint: var(--brand-tint);
+  --color-on-brand: var(--on-brand);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --color-bad-tint: var(--bad-tint);
+  --color-warn: var(--warn);
+  --color-warn-tint: var(--warn-tint);
+  --font-sans: var(--font-anek), system-ui, sans-serif;
+}
+
+@layer base {
+  body { background: var(--canvas); color: var(--ink); }
+  button:not(:disabled), select, summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  h1, h2, h3 { text-wrap: balance; }
+  dialog { margin: auto; }
+  dialog::backdrop { background: rgb(8 20 15 / 0.5); }
+}
+
+@layer components {
+  .control {
+    @apply h-10 w-full rounded-lg border border-line bg-panel px-3 text-ink placeholder:text-soft/70 disabled:opacity-60;
+  }
+  .table-wrap { @apply overflow-x-auto; }
+  .data { @apply w-full text-left tabular-nums; }
+  .data th { @apply whitespace-nowrap border-b border-line px-4 py-2.5 text-sm font-medium text-soft; }
+  .data td { @apply border-b border-line px-4 py-3; }
+  .data tbody tr:last-child td { @apply border-b-0; }
+  .data tfoot td { @apply border-t border-b-0 border-line bg-sunken font-semibold; }
+  .data .n { @apply whitespace-nowrap text-right; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+@media print {
+  :root { --canvas: #fff; --panel: #fff; --sunken: #fff; --ink: #000; --soft: #444; --line: #bbb; color-scheme: light; }
+  .no-print { display: none !important; }
+  .data td, .data th { padding: 4px 6px; font-size: 11px; }
 }
