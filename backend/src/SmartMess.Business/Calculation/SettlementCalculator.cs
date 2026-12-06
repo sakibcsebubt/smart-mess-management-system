@@ -33,7 +33,7 @@ public static class SettlementCalculator
         var mealCosts = Money.Split(poolTotal, members.Select(m => m.Meals).ToArray());
         for (var i = 0; i < members.Count; i++)
             if (members[i].Meals > 0)
-                charges[i].Add(new ChargeLine(ChargeKind.Meal, "Meals", poolTotal, mealCosts[i],
+                charges[i].Add(new ChargeLine(null, ChargeKind.Meal, "Meals", poolTotal, mealCosts[i],
                     $"{Num(members[i].Meals)} of {Num(totalMeals)} meals"));
 
         // 2. Bills shared between members.
@@ -45,14 +45,14 @@ public static class SettlementCalculator
                 BillKind.Khala => ChargeKind.Khala,
                 _ => bill.Group == CategoryGroup.Utility ? ChargeKind.Utility : ChargeKind.Other,
             };
-            Share(kind, bill.Label, bill.Total, bill.Rule, bill.CustomShares);
+            Share(bill.Id, kind, bill.Label, bill.Total, bill.Rule, bill.CustomShares);
         }
 
         // 3. Bazar items outside the meal rate still have to be paid by someone.
         foreach (var category in input.Bazar.Where(b => !b.InMealRate && b.Total > 0))
-            Share(ChargeKind.Other, $"Bazar: {category.Category}", category.Total, ShareRule.ByDays, null);
+            Share(null, ChargeKind.Other, $"Bazar: {category.Category}", category.Total, ShareRule.ByDays, null);
 
-        void Share(ChargeKind kind, string label, decimal total, ShareRule rule, IReadOnlyDictionary<int, decimal>? custom)
+        void Share(int? billId, ChargeKind kind, string label, decimal total, ShareRule rule, IReadOnlyDictionary<int, decimal>? custom)
         {
             var amounts = rule switch
             {
@@ -72,7 +72,7 @@ public static class SettlementCalculator
                     ShareRule.Equal => $"Equal between {sharing}",
                     _ => $"{days[i]} of {periodDays} days",
                 };
-                charges[i].Add(new ChargeLine(kind, label, total, amounts[i], basis));
+                charges[i].Add(new ChargeLine(billId, kind, label, total, amounts[i], basis));
             }
         }
 
@@ -84,8 +84,12 @@ public static class SettlementCalculator
             return new MemberSettlement(
                 m.Id, m.Name, days[i], m.Meals,
                 Sum(ChargeKind.Meal), Sum(ChargeKind.Rent), Sum(ChargeKind.Khala), Sum(ChargeKind.Utility), Sum(ChargeKind.Other),
-                m.PreviousBalance, payable, m.Payments, payable - m.Payments, m.Deposited, charges[i]);
+                m.PreviousBalance, payable, m.Payments, payable - m.Payments,
+                m.Deposited, m.Allocated, m.DepositCredit, charges[i]);
         }).ToList();
+
+        foreach (var member in results.Where(r => r.Allocated > r.MealCost))
+            problems.Add($"{member.Name} has {Num(member.Allocated)} allocated from deposits but a meal cost of only {Num(member.MealCost)}.");
 
         var expenses = input.Bazar.Sum(b => b.Total) + input.Bills.Sum(b => b.Total);
         var totals = new SettlementTotals(

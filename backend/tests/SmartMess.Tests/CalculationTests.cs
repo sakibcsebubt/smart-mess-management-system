@@ -9,7 +9,7 @@ public class CalculationTests
     private static readonly Dictionary<int, decimal> None = [];
 
     private static SettlementMemberInput Member(int id, decimal meals = 0, decimal previous = 0, decimal payments = 0, DateOnly? joining = null, DateOnly? leaving = null, decimal deposited = 0) =>
-        new(id, $"Member {id}", joining ?? new DateOnly(2026, 1, 1), leaving, meals, previous, payments, deposited);
+        new(id, $"Member {id}", joining ?? new DateOnly(2026, 1, 1), leaving, meals, previous, payments, deposited, 0, deposited);
 
     private static SettlementBillInput Bill(BillKind kind, decimal total, ShareRule rule = ShareRule.ByDays, CategoryGroup? group = null, bool inRate = false, Dictionary<int, decimal>? custom = null) =>
         new(1, kind, group, kind.ToString(), total, rule, inRate, custom ?? None);
