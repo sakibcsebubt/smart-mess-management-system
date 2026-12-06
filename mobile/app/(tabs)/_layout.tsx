@@ -20,7 +20,7 @@ export default function TabLayout() {
   const role = useSession().user?.role;
   const mess = useSetup().data?.settings.messName;
   return (
-    <Tabs screenOptions={{ tabBarActiveTintColor: colors.brand, tabBarInactiveTintColor: colors.soft, tabBarLabelStyle: { fontSize: 12 }, headerStyle: { backgroundColor: colors.panel }, headerTitleStyle: { color: colors.ink }, sceneStyle: { backgroundColor: colors.canvas } }}>
+    <Tabs screenOptions={{ tabBarActiveTintColor: colors.brand, tabBarInactiveTintColor: colors.soft, tabBarLabelStyle: { fontSize: 11, lineHeight: 15 }, tabBarItemStyle: { paddingHorizontal: 0 }, headerStyle: { backgroundColor: colors.panel }, headerTitleStyle: { color: colors.ink }, sceneStyle: { backgroundColor: colors.canvas } }}>
       {tabs.map(([name, title, icon, only]) => (
         <Tabs.Protected key={name} guard={!only || only === role}>
           <Tabs.Screen name={name} options={{ title, headerTitle: name === "index" ? mess ?? "Smart Mess" : title, tabBarIcon: ({ focused, size }) => <Ionicons name={icon} color={focused ? colors.brand : colors.soft} size={size} /> }} />
