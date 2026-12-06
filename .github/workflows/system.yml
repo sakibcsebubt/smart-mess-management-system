@@ -1,10 +1,10 @@
-name: Web
+name: System
 
 on:
   push:
-    paths: ["web/**", "backend/**", "scripts/**", ".github/workflows/web.yml"]
+    paths: ["web/**", "mobile/**", "backend/**", "scripts/**", ".github/workflows/system.yml"]
   pull_request:
-    paths: ["web/**", "backend/**", "scripts/**"]
+    paths: ["web/**", "mobile/**", "backend/**", "scripts/**"]
 
 permissions:
   contents: read
@@ -56,6 +56,15 @@ jobs:
       - run: node scripts/seed-demo.mjs
       - run: npx playwright install --with-deps chromium && npx playwright test
         working-directory: web
+      - name: Mobile screens
+        env:
+          EXPO_PUBLIC_API_URL: http://localhost:5260
+        run: |
+          node scripts/sync-types.mjs --check
+          cd mobile && npm ci && npm run typecheck && npx expo export --platform web
+          (nohup npx --yes serve@14 -s dist -l 8081 > "$RUNNER_TEMP/mobile.log" 2>&1 &)
+          timeout 60 sh -c "until curl -sf -o /dev/null http://localhost:8081; do sleep 1; done"
+          cd ../web && npx playwright test -c playwright.mobile.config.ts
       - if: always()
         run: tail -n 60 "$RUNNER_TEMP"/*.log
       - if: always()
