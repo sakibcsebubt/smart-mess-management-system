@@ -17,4 +17,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Reports/Fonts/NotoSansBengali.ttf" LogicalName="NotoSansBengali.ttf" />
+  </ItemGroup>
+
 </Project>
