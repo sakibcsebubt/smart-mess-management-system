@@ -34,6 +34,7 @@ export default function BazarPage() {
       <Loaded query={query} rows={7}>
         {(data) => (
           <div className="grid items-start gap-5 lg:grid-cols-[1fr_300px]">
+            <p className="text-xl lg:hidden">Total <strong>{money(data.total)}</strong></p>
             <div className="space-y-4">
               {data.transactions.length === 0 && <Card><Empty title="No bazar found">Purchases you add for this month are listed here.</Empty></Card>}
               {data.transactions.map((t) => (
@@ -49,8 +50,8 @@ export default function BazarPage() {
                 </Card>
               ))}
             </div>
-            <div className="space-y-5 max-lg:row-start-1">
-              <Card title="Total"><p className="text-3xl font-semibold">{money(data.total)}</p></Card>
+            <div className="space-y-5">
+              <Card title="Total" className="max-lg:hidden"><p className="text-3xl font-semibold">{money(data.total)}</p></Card>
               {data.byCategory.length > 0 && <Card title="By category"><BarList items={data.byCategory} format={money} /></Card>}
               {data.byPayer.length > 0 && <Card title="Paid by"><BarList items={data.byPayer} format={money} /></Card>}
             </div>

@@ -64,7 +64,9 @@
 }
 
 @layer base {
-  body { background: var(--canvas); color: var(--ink); }
+  /* Anek has a narrow space, so words need a little more room. */
+  body { background: var(--canvas); color: var(--ink); word-spacing: 0.09em; }
+  .grid > * { min-width: 0; }
   button:not(:disabled), select, summary { cursor: pointer; }
   :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
   h1, h2, h3 { text-wrap: balance; }
@@ -82,7 +84,19 @@
   .data td { @apply border-b border-line px-4 py-3; }
   .data tbody tr:last-child td { @apply border-b-0; }
   .data tfoot td { @apply border-t border-b-0 border-line bg-sunken font-semibold; }
+  .data :is(th, td):first-child { @apply sm:pl-5; }
+  .data :is(th, td):last-child { @apply sm:pr-5; }
   .data .n { @apply whitespace-nowrap text-right; }
+}
+
+/* On a phone each member is one block with the meals side by side, so nothing is hidden. */
+@media (max-width: 639px) {
+  .meal-sheet, .meal-sheet :is(thead, tbody, tfoot) { display: block; }
+  .meal-sheet tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--line); padding: 8px 6px; row-gap: 6px; }
+  .meal-sheet :is(th, td) { border: 0; padding: 2px; }
+  .meal-sheet :is(th, td):first-child { grid-column: span 2; order: -2; padding-left: 8px; }
+  .meal-sheet :is(th, td):last-child { order: -1; padding-right: 8px; }
+  .meal-sheet thead :is(th:first-child, th:last-child) { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

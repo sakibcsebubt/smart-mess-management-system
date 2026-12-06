@@ -62,8 +62,8 @@ function DaySheet({ day }: { day: MealDay }) {
     <Card flush title={<span className="flex items-center gap-2">{dayName(day.date)}{day.isSaved ? <Badge tone="good">Saved</Badge> : <Badge tone="warn">Not entered</Badge>}</span>}
       action={!day.isLocked && <Button variant="secondary" small disabled={!day.previous.length} onClick={() => setValues(toMap(day.previous))}><Copy className="size-4" aria-hidden />Copy previous day</Button>}>
       {day.isLocked && <div className="p-4"><Notice>This month is closed. Reopen it in Monthly Settlement to change meals.</Notice></div>}
-      <div className="table-wrap">
-        <table className="data">
+      <div className="sm:overflow-x-auto">
+        <table className="data meal-sheet">
           <thead>
             <tr>
               <th>Member</th>
@@ -80,10 +80,10 @@ function DaySheet({ day }: { day: MealDay }) {
                   return (
                     <td key={t.id} className="px-1!">
                       <div className="mx-auto flex w-fit items-center rounded-lg border border-line">
-                        <button type="button" disabled={day.isLocked || v <= 0} aria-label={`Less ${t.name} for ${m.name}`} className="grid size-9 place-items-center text-soft disabled:opacity-30" onClick={() => set(m.id, t.id, v - 0.5)}><Minus className="size-4" /></button>
+                        <button type="button" disabled={day.isLocked || v <= 0} aria-label={`Less ${t.name} for ${m.name}`} className="grid h-10 w-8 place-items-center text-soft disabled:opacity-30 sm:w-9" onClick={() => set(m.id, t.id, v - 0.5)}><Minus className="size-4" /></button>
                         <input inputMode="decimal" type="number" min={0} max={20} step={0.5} disabled={day.isLocked} aria-label={`${t.name} for ${m.name}`} value={v} onFocus={(e) => e.target.select()} onChange={(e) => set(m.id, t.id, Number(e.target.value))}
-                          className={`h-9 w-10 [appearance:textfield] bg-transparent text-center font-semibold [&::-webkit-inner-spin-button]:appearance-none ${v ? "" : "text-soft/60"}`} />
-                        <button type="button" disabled={day.isLocked} aria-label={`More ${t.name} for ${m.name}`} className="grid size-9 place-items-center text-soft disabled:opacity-30" onClick={() => set(m.id, t.id, v + (v === 0 ? 1 : 0.5))}><Plus className="size-4" /></button>
+                          className={`h-10 w-9 [appearance:textfield] bg-transparent text-center font-semibold [&::-webkit-inner-spin-button]:appearance-none ${v ? "" : "text-soft/60"}`} />
+                        <button type="button" disabled={day.isLocked} aria-label={`More ${t.name} for ${m.name}`} className="grid h-10 w-8 place-items-center text-soft disabled:opacity-30 sm:w-9" onClick={() => set(m.id, t.id, v + (v === 0 ? 1 : 0.5))}><Plus className="size-4" /></button>
                       </div>
                     </td>
                   );
