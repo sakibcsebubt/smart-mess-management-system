@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
@@ -5,6 +6,9 @@ using Serilog;
 using SmartMess.Api.Infrastructure;
 using SmartMess.Business;
 using SmartMess.Data;
+
+// Dates and numbers in logs and notifications must not depend on the server language.
+CultureInfo.DefaultThreadCurrentCulture = CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
 
 var builder = WebApplication.CreateBuilder(args);
 

@@ -15,9 +15,11 @@ public record SettlementInput(
     FundSummary Fund);
 
 /// <param name="Payments">Net effect of payments: refunds are already subtracted.</param>
+/// <param name="Allocated">The part of the payments that was allocated from bazar deposits.</param>
+/// <param name="DepositCredit">Deposits not yet withdrawn or allocated at the end of the month.</param>
 public record SettlementMemberInput(
     int Id, string Name, DateOnly Joining, DateOnly? Leaving,
-    decimal Meals, decimal PreviousBalance, decimal Payments, decimal Deposited);
+    decimal Meals, decimal PreviousBalance, decimal Payments, decimal Deposited, decimal Allocated, decimal DepositCredit);
 
 public record BazarCategoryTotal(string Category, bool InMealRate, decimal Total);
 
@@ -36,13 +38,13 @@ public enum ChargeKind { Meal, Rent, Khala, Utility, Other }
 
 public record PoolLine(string Label, decimal Amount);
 
-public record ChargeLine(ChargeKind Kind, string Label, decimal Total, decimal Amount, string Basis);
+public record ChargeLine(int? BillId, ChargeKind Kind, string Label, decimal Total, decimal Amount, string Basis);
 
 public record MemberSettlement(
     int MemberId, string Name, int Days, decimal Meals,
     decimal MealCost, decimal Rent, decimal Khala, decimal Utility, decimal Other,
     decimal PreviousBalance, decimal TotalPayable, decimal Payments, decimal Balance,
-    decimal Deposited, IReadOnlyList<ChargeLine> Charges);
+    decimal Deposited, decimal Allocated, decimal DepositCredit, IReadOnlyList<ChargeLine> Charges);
 
 public record SettlementTotals(
     decimal MealCost, decimal Rent, decimal Khala, decimal Utility, decimal Other, decimal Expenses,
