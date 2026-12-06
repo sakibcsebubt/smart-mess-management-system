@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      - run: dotnet tool restore
+      - run: dotnet build && dotnet tool restore
       - name: Generate
         env:
           REF: ${{ github.ref_name }}
