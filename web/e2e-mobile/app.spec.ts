@@ -40,7 +40,7 @@ test("owner runs the mess from the phone", async ({ page }) => {
 
   await tab(page, "Members");
   await shot(page, "owner-members");
-  await tap(page, "Sakib Hasan 01712345670");
+  await tap(page, "Sakib Hasan, 01712345670");
   await shot(page, "owner-member");
   await page.goBack();
 
@@ -81,6 +81,6 @@ test("member checks their own money", async ({ page }) => {
   await expect(page.getByRole("tab", { name: "My Meals" })).toBeVisible(); // Still signed in.
   await tab(page, "More");
   await tap(page, "Sign out");
-  await tap(page.getByRole("dialog") as unknown as Page, "Sign out").catch(() => tap(page, "Sign out"));
+  await page.getByRole("button", { name: "Sign out", exact: true }).last().click();
   await expect(page.getByRole("textbox", { name: "Username" })).toBeVisible();
 });

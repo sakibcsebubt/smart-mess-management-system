@@ -51,7 +51,7 @@ export function Row({ title, note, value, tone, onPress, icon, first }: { title:
       {onPress && <Ionicons name="chevron-forward" size={18} color={colors.soft} />}
     </View>
   );
-  return onPress ? <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => pressed && { backgroundColor: colors.sunken }}>{body}</Pressable> : body;
+  return onPress ? <Pressable accessibilityRole="button" accessibilityLabel={[title, note, value].filter(Boolean).join(", ")} onPress={onPress} style={({ pressed }) => pressed && { backgroundColor: colors.sunken }}>{body}</Pressable> : body;
 }
 
 export const Empty = ({ text }: { text: string }) => <Text style={[s.text, { color: colors.soft, textAlign: "center", padding: 28 }]}>{text}</Text>;
