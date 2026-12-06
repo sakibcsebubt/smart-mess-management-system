@@ -15,9 +15,9 @@ public static class ReportExporter
     static ReportExporter()
     {
         QuestPDF.Settings.License = LicenseType.Community;
-        QuestPDF.Settings.CheckIfAllTextGlyphsAreAvailable = false;
+        QuestPDF.Settings.ThrowOnMissingTextGlyphs = false;
         using var font = Assembly.GetExecutingAssembly().GetManifestResourceStream("NotoSansBengali.ttf")!;
-        FontManager.RegisterFontWithCustomName(BengaliFont, font);
+        FontManager.RegisterFontFromStream(font);
     }
 
     public static byte[] ToExcel(ReportTable table)
@@ -68,7 +68,7 @@ public static class ReportExporter
     {
         page.Size(table.Columns.Count > 6 ? PageSizes.A4.Landscape() : PageSizes.A4);
         page.Margin(32);
-        page.DefaultTextStyle(x => x.FontSize(9).FontFamily(Fonts.Lato, BengaliFont));
+        page.DefaultTextStyle(x => x.FontSize(9).FontFamily("Lato", BengaliFont));
         page.Header().PaddingBottom(14).Column(column =>
         {
             column.Item().Text(table.MessName).FontSize(10).FontColor("#4B5F55");
