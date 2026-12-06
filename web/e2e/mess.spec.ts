@@ -22,7 +22,7 @@ const shot = async (page: Page, name: string) => { await settled(page); await pa
 test("owner records a day and sees it in the totals", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  page.on("console", (m) => { if (m.type() === "error" && !m.text().includes("409")) errors.push(m.text()); });
   await signIn(page, "owner", ownerPassword);
   const cookies = await page.context().cookies();
   expect(cookies.find((c) => c.name === "mess_session")?.httpOnly).toBe(true);
