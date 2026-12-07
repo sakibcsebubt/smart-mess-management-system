@@ -2,6 +2,14 @@
 
 Meals, bazar fund, house rent, Khala salary, utility bills and monthly settlement for bachelor messes and shared households. One owner runs the mess from the web or a phone. Every member can check their own meals, deposits, bills and balance.
 
+**Development continues in three separate repositories:**
+
+- Backend: [smart-mess-backend](https://github.com/sakibcsebubt/smart-mess-backend)
+- Frontend: [smart-mess-frontend](https://github.com/sakibcsebubt/smart-mess-frontend)
+- Mobile: [smart-mess-mobile](https://github.com/sakibcsebubt/smart-mess-mobile)
+
+This repository keeps the combined version with the Docker setup for the whole system. Changes in the three repositories do not appear here automatically.
+
 | Folder | What |
 | --- | --- |
 | `backend/` | ASP.NET Core 10 API, EF Core, SQL Server |
